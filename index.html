@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Feliz Navidad, mi amor</title>
-<meta name="claude:search" content="Página navideña romántica para celular en verde oscuro y dorado: portada con Feliz Navidad en cursiva roja, carta de amor, canción y playlist de Spotify, línea del tiempo de recuerdos con fotos y paquetes de regalo bajo el árbol que se abren al tocarlos para descubrir fotos de la pareja.">
+<meta name="claude:search" content="Página navideña romántica para celular en verde oscuro y dorado: portada con Feliz Navidad en cursiva roja, carta de amor, canción y playlist de Spotify, línea del tiempo de recuerdos con fotos un árbol de Navidad hecho con fotos de la pareja y paquetes de regalo que se abren al tocarlos para leer 17 razones por las que lo ama.">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&display=swap" rel="stylesheet">
 <style>
@@ -54,11 +54,27 @@ h2{font-weight:600;font-size:2.1rem;text-align:center;margin-bottom:10px}
 .end{text-align:center;font-family:'Great Vibes','Brush Script MT',cursive;font-size:2.2rem;color:var(--red);margin-top:40px;text-shadow:0 0 8px #fff3}
 #lb{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:20}
 #lb.on{display:flex}#lb img{max-width:92%;max-height:86%;border-radius:10px;border:3px solid var(--gold)}
+.ptree{display:flex;flex-direction:column;align-items:center;gap:6px;margin:10px 0 46px}
+.prow{display:flex;gap:6px;justify-content:center}
+.prow .ph{width:24vw;max-width:100px;height:24vw;max-height:100px;border-radius:6px;border:3px solid var(--gold);font-size:1.4rem;box-shadow:0 0 12px #f4c95d66}
+.pstar{font-size:2.6rem;color:var(--gold);text-shadow:0 0 18px var(--gold);animation:tw 2s infinite alternate}
+@keyframes tw{to{opacity:.6;transform:scale(1.15)}}
+.ptrunk{width:30px;height:34px;background:#5a3a22;border-radius:3px}
+.gift .m{display:none;position:absolute;inset:0;align-items:center;justify-content:center;font-size:2.4rem;z-index:2}
+.gift.open{background:linear-gradient(90deg,transparent 46%,#f4d48a 46% 54%,transparent 54%),linear-gradient(transparent 46%,#f4d48a 46% 54%,transparent 54%),var(--c);filter:saturate(.55) brightness(.85);box-shadow:none}
+.gift.open .m{display:flex}
+#lt{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;z-index:20;padding:20px}
+#lt.on{display:flex}
+#lt .card{max-width:440px;max-height:84vh;overflow:auto;background:#12372c;border:1px solid #e8c87255;border-radius:22px;padding:28px 24px;font-style:italic;font-size:1.25rem;line-height:1.55}
+#lt .card p{margin-bottom:12px}
+#lt .x{text-align:center;font:.75rem system-ui,sans-serif;opacity:.6;margin-top:10px;font-style:normal}
+.gift:last-child:nth-child(odd){grid-column:1/-1;width:calc(50% - 8px);justify-self:center}
 </style>
 </head>
 <body>
 <canvas id="snow"></canvas>
 <div id="lb"><img alt=""></div>
+<div id="lt"><div class="card"></div></div>
 
 <section id="hero">
   <div class="ph" id="heroImg">📸</div>
@@ -96,10 +112,11 @@ h2{font-weight:600;font-size:2.1rem;text-align:center;margin-bottom:10px}
 
 <section>
   <div class="lab fade">Galería</div>
+  <h2 class="fade">Nuestro árbol</h2>
+  <div class="ptree fade" id="ptree"></div>
   <h2 class="fade">Bajo el árbol</h2>
-  <p class="sub fade">Cada paquete esconde una foto. Tócalo para abrirlo.</p>
-  <div class="pill fade" id="cnt">0 de 6 fotos desbloqueadas</div>
-  <svg class="tree fade" viewBox="0 0 120 130"><polygon points="60,4 66,18 82,18 69,28 74,43 60,34 46,43 51,28 38,18 54,18" fill="#e8c872"/><polygon points="60,26 88,64 32,64" fill="#2f7a55"/><polygon points="60,46 96,92 24,92" fill="#2a6b4c"/><polygon points="60,70 104,118 16,118" fill="#24593f"/><rect x="53" y="118" width="14" height="10" fill="#6b4426"/><circle cx="52" cy="58" r="2.5" fill="#fff"/><circle cx="70" cy="80" r="2.5" fill="#e8c872"/><circle cx="46" cy="98" r="2.5" fill="#e0262f"/><circle cx="76" cy="106" r="2.5" fill="#fff"/></svg>
+  <p class="sub fade">17 razones por las que te amo. Cada paquete esconde una, tócalo para abrirlo.</p>
+  <div class="pill fade" id="cnt"></div>
   <div class="gifts" id="gifts"></div>
   <div class="end fade">Te amo. Feliz Navidad ❤</div>
 </section>
@@ -118,7 +135,26 @@ var CAPTIONS = [
   ["boda","Nuestra primer boda juntos"],
   ["gdl","Viaje escolar a GDL"],
   ["feliz","El día más feliz de mi vida"],
-  ["graduacion","Nuestras fotos de graduación y nuestro mejor logro hasta ahorita, juntos"]
+  ["graduacion","Nuestra graduación y nuestro mejor logro hasta ahorita, juntos"]
+];
+var CARTAS = [
+  {t:"Razón 1 de 17",x:"Porque tu sonrisa puede mejorar cualquier día."},
+  {t:"Razón 2 de 17",x:"Porque tus abrazos se sienten como mi lugar seguro."},
+  {t:"Razón 3 de 17",x:"Porque me encanta la forma en que me miras."},
+  {t:"Razón 4 de 17",x:"Porque contigo hasta los momentos más simples son especiales."},
+  {t:"Razón 5 de 17",x:"Porque me haces reír incluso cuando no tengo ganas."},
+  {t:"Razón 6 de 17",x:"Porque puedo ser completamente yo cuando estoy contigo."},
+  {t:"Razón 7 de 17",x:"Porque amo tus pequeños detalles, incluso los que crees que pasan desapercibidos."},
+  {t:"Razón 8 de 17",x:"Porque me encanta tener recuerdos que solamente tú y yo entendemos."},
+  {t:"Razón 9 de 17",x:"Porque me haces ilusión con cosas tan sencillas como verte."},
+  {t:"Razón 10 de 17",x:"Porque me gusta acompañarte y verte cumplir tus metas."},
+  {t:"Razón 11 de 17",x:"Porque admiro muchas cosas de ti, incluso las que tú no alcanzas a ver."},
+  {t:"Razón 12 de 17",x:"Porque me encanta imaginar todos los lugares que todavía nos faltan por conocer."},
+  {t:"Razón 13 de 17",x:"Porque eres parte de muchos de mis recuerdos favoritos."},
+  {t:"Razón 14 de 17",x:"Porque me haces sentir afortunada de tenerte en mi vida."},
+  {t:"Razón 15 de 17",x:"Porque me emociona pensar en todas las Navidades que todavía podríamos compartir."},
+  {t:"Razón 16 de 17",x:"Porque contigo quiero construir muchos de esos sueños que alguna vez imaginamos."},
+  {t:"Razón 17 de 17",x:"Porque eres tú, mi niño bonito, y si volviera a vivir nuestra historia, volvería a enamorarme de ti."}
 ];
 // ========================
 function setImg(el,src,ico){ if(src){el.style.backgroundImage='url("'+src+'")';el.textContent='';} else if(ico){el.textContent=ico;} }
@@ -135,14 +171,29 @@ CAPTIONS.forEach(function(c){
   d.appendChild(p);d.appendChild(s);d.onclick=function(){openLb(FOTOS[c[0]])};tl.appendChild(d);
 });
 var cols=['#c8283a','#1f5a3d','#e0a82e','#a8182e','#d6334a','#2a6b4c'];
-var g=document.getElementById('gifts'),cnt=document.getElementById('cnt'),opened=0;
-for(var i=0;i<6;i++){(function(i){
-  var b=document.createElement('div');b.className='gift';b.style.setProperty('--c',cols[i]);
-  b.innerHTML='<i class="n" style="font-style:normal">'+(i+1)+'</i><div class="pic ph"></div><b class="tag">Foto desbloqueada</b>';
-  setImg(b.querySelector('.pic'),FOTOS.arbol[i]||'','❤');
-  b.onclick=function(){if(!b.classList.contains('open')){b.classList.add('open');opened++;cnt.textContent=opened+' de 6 fotos desbloqueadas'}else openLb(FOTOS.arbol[i])};
+var lt=document.getElementById('lt'),ltc=lt.querySelector('.card');
+lt.onclick=function(){lt.classList.remove('on')};
+var g=document.getElementById('gifts'),cnt=document.getElementById('cnt'),opened=0,N=CARTAS.length;
+cnt.textContent='0 de '+N+' razones abiertas';
+CARTAS.forEach(function(c,i){
+  var b=document.createElement('div');b.className='gift';b.style.setProperty('--c',cols[i%cols.length]);
+  b.innerHTML='<i class="n" style="font-style:normal">'+(i+1)+'</i><i class="m" style="font-style:normal">💌</i><b class="tag">Razón abierta</b>';
+  b.onclick=function(){
+    if(!b.classList.contains('open')){b.classList.add('open');opened++;cnt.textContent=opened+' de '+N+' razones abiertas'}
+    ltc.innerHTML='';
+    var h=document.createElement('p');h.style.color='#e8c872';h.textContent=c.t;ltc.appendChild(h);
+    c.x.split('\n\n').forEach(function(t){var p=document.createElement('p');p.textContent=t;ltc.appendChild(p)});
+    var x=document.createElement('div');x.className='x';x.textContent='toca para cerrar';ltc.appendChild(x);
+    lt.classList.add('on');
+  };
   g.appendChild(b);
-})(i)}
+});
+var pt=document.getElementById('ptree'),pk=0;
+var ps=document.createElement('div');ps.className='pstar';ps.textContent='★';pt.appendChild(ps);
+for(var r=1;r<=3;r++){var row=document.createElement('div');row.className='prow';
+  for(var j=0;j<r;j++){var f=document.createElement('div');f.className='ph';setImg(f,FOTOS.arbol[pk]||'','❤');pk++;row.appendChild(f)}
+  pt.appendChild(row)}
+var tk=document.createElement('div');tk.className='ptrunk';pt.appendChild(tk);
 var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting)e.target.classList.add('in')})},{threshold:.15});
 document.querySelectorAll('.fade').forEach(function(e){io.observe(e)});
 var cv=document.getElementById('snow'),cx=cv.getContext('2d'),fl=[];
